@@ -39,6 +39,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -87,6 +88,12 @@ public interface Files {
             return java.nio.file.Files.getLastModifiedTime(path);
         } catch (IOException ignore) { }
         return null;
+    }
+
+    static boolean lastModifiedTime(Path path, Predicate<FileTime> predicate) {
+        var time = lastModifiedTime(path);
+        if (time == null) return false;
+        return predicate.test(time);
     }
 
     static Path createDirectories(Path dir, FileAttribute<?>... attrs) {

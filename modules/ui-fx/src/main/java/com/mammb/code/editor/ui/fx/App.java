@@ -15,7 +15,10 @@
  */
 package com.mammb.code.editor.ui.fx;
 
+import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -100,6 +103,16 @@ public class App extends Application {
         intiStage(stage, pane);
         stage.show();
 
+    }
+
+    @Override
+    public void stop() {
+        var threshold = Instant.now().minus(3, ChronoUnit.DAYS);
+        try (var stream = Files.list(ctx.config().stashPath())) {
+            stream.filter(Files::isReadableFile)
+                .filter(p -> Files.lastModifiedTime(p, time -> time.toInstant().isBefore(threshold)))
+                .forEach(Files::delete);
+        }
     }
 
     private ContentPane handleRequireContent() {
